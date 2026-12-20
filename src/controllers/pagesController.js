@@ -70,7 +70,7 @@ function pagesController({ messages, tokens }) {
           `reveal_token=${encodeURIComponent(token)}; Path=/${id}; HttpOnly; SameSite=Lax; Max-Age=300`,
         ]);
       } catch {
-        sendHtml(res, 401, renderPasswordPrompt({ id, error: 'Senha incorreta. Tente novamente.' }), NO_STORE);
+        sendHtml(res, 401, renderPasswordPrompt({ id, error: '❌ Senha incorreta. Tente novamente.' }), NO_STORE);
       }
     },
 

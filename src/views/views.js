@@ -100,7 +100,7 @@ function renderHome(messages) {
     body: `
       ${listHtml}
       <div class="actions-stack">
-        <a href="/novo" class="btn btn-neutral">novo texto</a>
+        <a href="/novo" class="btn btn-neutral">🔏 novo texto</a>
       </div>
     `,
   });
@@ -111,13 +111,13 @@ function renderAbout() {
     title: "Sobre",
     activeNav: "sobre",
     body: `
-      <h1 class="screen-title">Sobre / Como funciona</h1>
+      <h1 class="screen-title">💡 Sobre / Como funciona</h1>
       <div class="panel-box">
         <div>
           <h2 class="about-section-title">- PARA CRIPTOGRAFAR</h2>
           <ul class="about-list">
             <li>Combine uma senha com seus amigos</li>
-            <li>Clique em novo e digite um texto legível e uma senha</li>
+            <li>Clique em novo e digite um texto legível e uma senha (chave de ouro)</li>
             <li>Clique em criptografar</li>
             <li>Compartilhe o link com seus amigos</li>
           </ul>
@@ -126,7 +126,7 @@ function renderAbout() {
           <h2 class="about-section-title">- PARA DESCRIPTOGRAFAR</h2>
           <ul class="about-list">
             <li>Acesse o link</li>
-            <li>Digite a senha combinada</li>
+            <li>Digite a senha combinada (chave de ouro)</li>
             <li>Veja o conteúdo legível</li>
           </ul>
         </div>
@@ -151,7 +151,7 @@ function renderNewForm(state = {}) {
       ${errorBanner}
       <form method="POST" action="/novo" class="main-content" novalidate>
         <div class="field-group">
-          <label for="texto-input" class="field-label">Texto legível:</label>
+          <label for="texto-input" class="field-label">📄 Texto legível:</label>
           <textarea
             id="texto-input"
             name="texto"
@@ -162,7 +162,7 @@ function renderNewForm(state = {}) {
         </div>
 
         <div class="field-group">
-          <label for="senha-novo-input" class="field-label">Senha:</label>
+          <label for="senha-novo-input" class="field-label">🔑 Chave de ouro:</label>
           <div class="password-wrap">
             <input
               id="senha-novo-input"
@@ -182,7 +182,7 @@ function renderNewForm(state = {}) {
         </div>
 
         <div class="actions-stack">
-          <button type="submit" class="btn btn-green">criptografar</button>
+          <button type="submit" class="btn btn-green">🔒 criptografar</button>
         </div>
       </form>
     `,
@@ -195,15 +195,15 @@ function renderCipherView(message) {
     title: `Texto cifrado (${safeId})`,
     activeNav: "",
     body: `
-      <h1 class="screen-title">Texto cifrado:</h1>
+      <h1 class="screen-title">🔐 Texto cifrado:</h1>
       <div class="panel-box">
         <span class="message-id">ID: ${safeId}</span>
         <p class="cipher-full">${escapeHtml(message.ciphertext)}</p>
       </div>
       <div class="actions-stack">
-        <a href="/${safeId}/senha" class="btn btn-green">descriptografar</a>
+        <a href="/${safeId}/senha" class="btn btn-green">🔓 descriptografar</a>
         <button type="button" class="btn btn-blue" data-share-link="/${safeId}">
-          compartilhar link
+          🔗 compartilhar link
         </button>
       </div>
     `,
@@ -223,7 +223,7 @@ function renderPasswordPrompt({ id, error }) {
       ${errorBanner}
       <form method="POST" action="/${safeId}/senha" class="panel-box" novalidate>
         <div class="field-group">
-          <label for="senha-decrypt-input" class="field-label">Senha:</label>
+          <label for="senha-decrypt-input" class="field-label">🔑 Senha:</label>
           <div class="password-wrap">
             <input
               id="senha-decrypt-input"
@@ -242,9 +242,9 @@ function renderPasswordPrompt({ id, error }) {
             >Mostrar</button>
           </div>
         </div>
-        <button type="submit" class="btn btn-green">descriptografar</button>
+        <button type="submit" class="btn btn-green">🔓 descriptografar</button>
       </form>
-      <a href="/${safeId}" class="subtle-link">Voltar ao texto cifrado</a>
+      <a href="/${safeId}" class="subtle-link">👈 Voltar ao texto cifrado</a>
     `,
   });
 }
@@ -255,16 +255,16 @@ function renderRevealedText({ id, plaintext }) {
     title: `Texto revelado (${safeId})`,
     activeNav: "",
     body: `
-      <h1 class="screen-title">Texto revelado:</h1>
+      <h1 class="screen-title">✅ Texto revelado:</h1>
       <div class="panel-box">
         <span class="message-id">ID: ${safeId}</span>
         <p id="revealed-plaintext" class="plain-full">${escapeHtml(plaintext)}</p>
       </div>
       <div class="actions-stack">
         <button type="button" class="btn btn-blue" data-share-text>
-          compartilhar texto
+          🔗 compartilhar texto
         </button>
-        <a href="/${safeId}" class="subtle-link">Voltar ao texto cifrado</a>
+        <a href="/${safeId}" class="subtle-link">👈 Voltar ao texto cifrado</a>
       </div>
     `,
   });
@@ -276,11 +276,11 @@ function renderNotFound(message = "Texto cifrado não encontrado.") {
     activeNav: "",
     body: `
       <div class="panel-box">
-        <h1 class="screen-title">404 — Não encontrado</h1>
+        <h1 class="screen-title">💥 404 — Não encontrado</h1>
         <p>${escapeHtml(message)}</p>
       </div>
       <div class="actions-stack">
-        <a href="/" class="btn btn-neutral">Voltar para Home</a>
+        <a href="/" class="btn btn-neutral">👈 Voltar para Home</a>
       </div>
     `,
   });

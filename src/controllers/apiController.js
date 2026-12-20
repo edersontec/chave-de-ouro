@@ -6,8 +6,9 @@ const publicFields = ({ id, ciphertext, createdAt }) => ({ id, ciphertext, creat
 
 function apiController({ messages }) {
   return {
-    list(req, res) {
-      sendJson(res, 200, { items: messages.list().map(publicFields) });
+    async list(req, res) {
+      const items = await messages.list();
+      sendJson(res, 200, { items: items.map(publicFields) });
     },
 
     async create(req, res) {
@@ -16,17 +17,19 @@ function apiController({ messages }) {
       const texto = typeof body.texto === 'string' ? body.texto.trim() : '';
       const senha = typeof body.senha === 'string' ? body.senha : '';
       if (!texto || !senha) return sendJson(res, 400, { error: 'Informe texto e senha.' });
-      sendJson(res, 201, publicFields(messages.create(texto, senha)));
+      
+      const created = await messages.create(texto, senha);
+      sendJson(res, 201, publicFields(created));
     },
 
-    show(req, res, [id]) {
-      const record = messages.find(id);
+    async show(req, res, [id]) {
+      const record = await messages.find(id);
       if (!record) return sendJson(res, 404, { error: 'Texto cifrado não encontrado.' });
       sendJson(res, 200, publicFields(record));
     },
 
     async decrypt(req, res, [id]) {
-      const record = messages.find(id);
+      const record = await messages.find(id);
       if (!record) return sendJson(res, 404, { error: 'Texto cifrado não encontrado.' });
       const body = await readJson(req);
       if (!body) return sendJson(res, 400, { error: 'JSON inválido.' });

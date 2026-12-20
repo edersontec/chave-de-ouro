@@ -18,14 +18,14 @@ const NO_STORE = { 'Cache-Control': 'no-store' };
 
 function pagesController({ messages, tokens }) {
   /** Devolve o registro ou responde 404 e devolve null. */
-  function findOr404(res, id) {
-    const record = VALID_ID_RE.test(id) ? messages.find(id) : null;
+  async function findOr404(res, id) {
+    const record = VALID_ID_RE.test(id) ? await messages.find(id) : null;
     if (!record) sendHtml(res, 404, renderNotFound());
     return record;
   }
 
   return {
-    home: (req, res) => sendHtml(res, 200, renderHome(messages.list())),
+    home: async (req, res) => sendHtml(res, 200, renderHome(await messages.list())),
     about: (req, res) => sendHtml(res, 200, renderAbout()),
     newForm: (req, res) => sendHtml(res, 200, renderNewForm()),
 
@@ -40,20 +40,24 @@ function pagesController({ messages, tokens }) {
       if (!senha) {
         return sendHtml(res, 400, renderNewForm({ error: 'Digite uma senha combinada.', texto }));
       }
-      redirect(res, `/${messages.create(texto, senha).id}`);
+
+      const created = await messages.create(texto, senha);
+      redirect(res, `/${created.id}`);
     },
 
-    show(req, res, [id]) {
-      const record = findOr404(res, id);
+    async show(req, res, [id]) {
+      const record = await findOr404(res, id);
       if (record) sendHtml(res, 200, renderCipherView(record));
     },
 
-    passwordForm(req, res, [id]) {
-      if (findOr404(res, id)) sendHtml(res, 200, renderPasswordPrompt({ id }), NO_STORE);
+    async passwordForm(req, res, [id]) {
+      if (await findOr404(res, id)) {
+        sendHtml(res, 200, renderPasswordPrompt({ id }), NO_STORE);
+      }
     },
 
     async unlock(req, res, [id]) {
-      const record = findOr404(res, id);
+      const record = await findOr404(res, id);
       if (!record) return;
       const senha = new URLSearchParams(await readBody(req)).get('senha') || '';
 
@@ -70,8 +74,8 @@ function pagesController({ messages, tokens }) {
       }
     },
 
-    revealed(req, res, [id]) {
-      if (!findOr404(res, id)) return;
+    async revealed(req, res, [id]) {
+      if (!(await findOr404(res, id))) return;
       const revealed = tokens.get(parseCookies(req.headers.cookie).reveal_token);
       if (!revealed || revealed.id !== id) return redirect(res, `/${id}/senha`);
       sendHtml(res, 200, renderRevealedText({ id, plaintext: revealed.plaintext }), NO_STORE);

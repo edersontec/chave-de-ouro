@@ -1,57 +1,80 @@
 "use strict";
 
-const fs = require("node:fs");
-const path = require("node:path");
+const { Pool } = require("pg");
+
+// Cria o pool de conexão usando a mesma variável de ambiente do index.js
+const defaultPool = new Pool({
+  connectionString: process.env.DB_EXTERNA_DATABASE_URL,
+  ssl: process.env.DB_EXTERNA_DATABASE_URL ? { rejectUnauthorized: false } : false,
+});
 
 class MessageStore {
-  constructor(filePath) {
-    this.filePath = filePath;
-    this.ensureStorageFile();
+  /**
+   * @param {Pool} [pool] - Permite injetar um pool existente ou usar o padrão
+   */
+  constructor(pool = defaultPool) {
+    this.pool = pool;
   }
 
-  ensureStorageFile() {
-    const dir = path.dirname(this.filePath);
-    if (!fs.existsSync(dir)) {
-      fs.mkdirSync(dir, { recursive: true });
-    }
-    if (!fs.existsSync(this.filePath)) {
-      fs.writeFileSync(this.filePath, "[]", "utf8");
-    }
-  }
-
-  list() {
-    this.ensureStorageFile();
-    const raw = fs.readFileSync(this.filePath, "utf8");
-    try {
-      const parsed = JSON.parse(raw);
-      return Array.isArray(parsed) ? parsed : [];
-    } catch {
-      return [];
-    }
-  }
-
-  findById(id) {
-    if (!id) return null;
-    const entries = this.list();
-    return entries.find((entry) => entry.id === id) || null;
-  }
-
-  save(entry) {
-    const entries = this.list();
-    const record = {
-      id: entry.id,
-      ciphertext: entry.ciphertext,
-      salt: entry.salt,
-      iv: entry.iv,
-      authTag: entry.authTag,
-      createdAt: new Date().toISOString(),
+  /**
+   * Mapeia o retorno do banco (snake_case) para o formato esperado pela aplicação (camelCase)
+   */
+  _mapRow(row) {
+    if (!row) return null;
+    return {
+      id: row.id,
+      ciphertext: row.ciphertext,
+      salt: row.salt,
+      iv: row.iv,
+      authTag: row.authTag,
+      createdAt: row.createdAt instanceof Date ? row.createdAt.toISOString() : row.createdAt,
     };
-    entries.unshift(record);
-    fs.writeFileSync(this.filePath, JSON.stringify(entries, null, 2), "utf8");
-    return record;
+  }
+
+  async list() {
+    const query = `
+      SELECT id, ciphertext, salt, iv, "authTag", "createdAt"
+      FROM public.mensagens
+      ORDER BY "createdAt" DESC;
+    `;
+    const result = await this.pool.query(query);
+    return result.rows.map((row) => this._mapRow(row));
+  }
+
+  async findById(id) {
+    if (!id) return null;
+    const query = `
+      SELECT id, ciphertext, salt, iv, "authTag", "createdAt"
+      FROM public.mensagens
+      WHERE id = $1
+      LIMIT 1;
+    `;
+    const result = await this.pool.query(query, [id]);
+    return this._mapRow(result.rows[0]);
+  }
+
+  async save(entry) {
+    const createdAt = new Date().toISOString();
+    const query = `
+      INSERT INTO public.mensagens (id, ciphertext, salt, iv, "authTag", "createdAt")
+      VALUES ($1, $2, $3, $4, $5, $6)
+      RETURNING id, ciphertext, salt, iv, "authTag", "createdAt";
+    `;
+    const values = [
+      entry.id,
+      entry.ciphertext,
+      entry.salt,
+      entry.iv,
+      entry.authTag,
+      createdAt,
+    ];
+
+    const result = await this.pool.query(query, values);
+    return this._mapRow(result.rows[0]);
   }
 }
 
 module.exports = {
   MessageStore,
 };
+  

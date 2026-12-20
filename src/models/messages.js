@@ -7,21 +7,24 @@ class MessageModel {
     this.store = store;
   }
 
-  list() {
-    return this.store.list();
+  async list() {
+    return await this.store.list();
   }
 
-  find(id) {
-    return this.store.findById(id);
+  async find(id) {
+    return await this.store.findById(id);
   }
 
-  create(texto, senha) {
+  async create(texto, senha) {
     const encrypted = encryptText(texto, senha);
     let id = generateId();
-    while (this.store.findById(id)) {
+
+    // O await aqui impede o loop infinito e espera a resposta do banco
+    while (await this.store.findById(id)) {
       id = generateId();
     }
-    return this.store.save({ id, ...encrypted });
+
+    return await this.store.save({ id, ...encrypted });
   }
 
   decrypt(record, senha) {

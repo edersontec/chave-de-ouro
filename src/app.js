@@ -23,11 +23,10 @@ function staticFile(publicDir, name, contentType) {
 }
 
 function createApp(options = {}) {
-  const storageFile =
-    options.storageFile || path.join(process.cwd(), "data", "messages.json");
+
   const publicDir = options.publicDir || path.join(__dirname, "..", "public");
 
-  const messages = new MessageModel(new MessageStore(storageFile));
+  const messages = new MessageModel(new MessageStore());
   const deps = { messages, tokens: new RevealTokenStore() };
   const pages = pagesController(deps);
   const api = apiController(deps);

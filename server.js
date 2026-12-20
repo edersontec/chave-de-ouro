@@ -1,5 +1,7 @@
 "use strict";
 
+require("dotenv").config(); // <-- Adiciona variaveis ao arquivo .env
+
 const path = require("node:path");
 const { createApp } = require("./src/app");
 

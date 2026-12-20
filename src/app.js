@@ -45,10 +45,7 @@ function createApp(options = {}) {
     [
       "GET",
       /^\/favicon\.ico$/,
-      (req, res) => {
-        res.writeHead(204);
-        res.end();
-      },
+      staticFile(publicDir, "favicon.ico", "image/x-icon"),
     ],
 
     ["GET", /^\/api\/messages$/, api.list],

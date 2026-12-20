@@ -223,7 +223,7 @@ function renderPasswordPrompt({ id, error }) {
       ${errorBanner}
       <form method="POST" action="/${safeId}/senha" class="panel-box" novalidate>
         <div class="field-group">
-          <label for="senha-decrypt-input" class="field-label">🔑 Senha:</label>
+          <label for="senha-decrypt-input" class="field-label">🔑 Chave de ouro:</label>
           <div class="password-wrap">
             <input
               id="senha-decrypt-input"

@@ -1,5 +1,19 @@
 "use strict";
 
+function formatarData(isoString) {
+  const data = new Date(isoString);
+
+  const dia = String(data.getDate()).padStart(2, '0');
+  const mes = String(data.getMonth() + 1).padStart(2, '0'); // Mês começa em 0
+  const ano = String(data.getFullYear()).slice(-2); // Pega os 2 últimos dígitos
+  
+  const horas = String(data.getHours()).padStart(2, '0');
+  const minutos = String(data.getMinutes()).padStart(2, '0');
+  const segundos = String(data.getSeconds()).padStart(2, '0');
+
+  return `${dia}-${mes}-${ano} ${horas}:${minutos}:${segundos}`;
+}
+
 function escapeHtml(value) {
   return String(value)
     .replace(/&/g, "&amp;")
@@ -8,6 +22,7 @@ function escapeHtml(value) {
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#39;");
 }
+
 function renderLayout({ title, activeNav, body }) {
   const navClass = (name) =>
     activeNav === name ? "nav-link active" : "nav-link";
@@ -70,7 +85,7 @@ function renderHome(messages) {
           <a class="message-card" href="/${escapeHtml(msg.id)}" aria-label="Abrir texto cifrado ${escapeHtml(msg.id)}">
             <div class="message-card-top">
               <span class="message-id">ID: ${escapeHtml(msg.id)}</span>
-              <span class="message-dots" aria-hidden="true">...</span>
+              <span class="message-createdAt" aria-hidden="true">${formatarData( escapeHtml(msg.createdAt) )}</span>
             </div>
             <p class="cipher-preview">${escapeHtml(preview)}</p>
           </a>`;
@@ -154,7 +169,7 @@ function renderNewForm(state = {}) {
               name="senha"
               type="password"
               class="text-input"
-              placeholder="natal123"
+              placeholder="Digite a senha..."
               autocomplete="new-password"
               required
             >
@@ -215,7 +230,7 @@ function renderPasswordPrompt({ id, error }) {
               name="senha"
               type="password"
               class="text-input"
-              placeholder="natal123"
+              placeholder="Digite a senha..."
               autocomplete="current-password"
               autofocus
               required

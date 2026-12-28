@@ -48,3 +48,11 @@ src/
   http/         helpers.js (body, cookies, respostas)
   app.js        tabela de rotas [método, regex, handler]
 ```
+
+## Modalidades de geração e cobrança Pix
+
+Textos de até 50 caracteres seguem gratuitos. Para textos maiores, o autor pode limitar a mensagem aos primeiros 50 caracteres, pagar R$ 10,00 para criar a mensagem completa ou criar gratuitamente e cobrar R$ 1,00 do leitor por visualização única de cinco minutos. O leitor continua precisando da senha combinada.
+
+Antes de iniciar uma versão com as modalidades, execute uma vez [`docs/03-geracao-paga/migration.sql`](docs/03-geracao-paga/migration.sql) no PostgreSQL. Configure `ABACATEPAY_API_KEY` e `ABACATEPAY_WEBHOOK_SECRET` no ambiente do servidor. A chave de teste da AbacatePay pode ser usada para simular Pix; o webhook deve assinar o evento `transparent.completed` e apontar para `/webhooks/abacatepay`. A cobrança expira após 30 minutos. Consulte a [especificação da funcionalidade](docs/03-geracao-paga/especificacao.md) para fluxo, estados e critérios.
+
+Sem as credenciais, os modos gratuitos continuam disponíveis e as cobranças respondem com aviso de configuração ausente.

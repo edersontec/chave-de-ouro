@@ -27,13 +27,14 @@ class MessageStore {
       salt: row.salt,
       iv: row.iv,
       authTag: row.authTag,
+      plan: row.plan || "free",
       createdAt: row.createdAt instanceof Date ? row.createdAt.toISOString() : row.createdAt,
     };
   }
 
   async list() {
     const query = `
-      SELECT id, ciphertext, salt, iv, "authTag", "createdAt"
+      SELECT id, ciphertext, salt, iv, "authTag", "createdAt", plan
       FROM public.mensagens
       ORDER BY "createdAt" DESC;
     `;
@@ -44,7 +45,7 @@ class MessageStore {
   async findById(id) {
     if (!id) return null;
     const query = `
-      SELECT id, ciphertext, salt, iv, "authTag", "createdAt"
+      SELECT id, ciphertext, salt, iv, "authTag", "createdAt", plan
       FROM public.mensagens
       WHERE id = $1
       LIMIT 1;
@@ -56,9 +57,9 @@ class MessageStore {
   async save(entry) {
     const createdAt = new Date().toISOString();
     const query = `
-      INSERT INTO public.mensagens (id, ciphertext, salt, iv, "authTag", "createdAt")
-      VALUES ($1, $2, $3, $4, $5, $6)
-      RETURNING id, ciphertext, salt, iv, "authTag", "createdAt";
+      INSERT INTO public.mensagens (id, ciphertext, salt, iv, "authTag", "createdAt", plan)
+      VALUES ($1, $2, $3, $4, $5, $6, $7)
+      RETURNING id, ciphertext, salt, iv, "authTag", "createdAt", plan;
     `;
     const values = [
       entry.id,
@@ -67,6 +68,7 @@ class MessageStore {
       entry.iv,
       entry.authTag,
       createdAt,
+      entry.plan || "free",
     ];
 
     const result = await this.pool.query(query, values);
@@ -77,4 +79,3 @@ class MessageStore {
 module.exports = {
   MessageStore,
 };
-  

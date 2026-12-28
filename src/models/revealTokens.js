@@ -16,12 +16,13 @@ class RevealTokenStore {
     }
   }
 
-  issue(id, plaintext) {
+  issue(id, plaintext, allowShare = true) {
     this.prune();
     const token = crypto.randomBytes(24).toString("hex");
     this.tokens.set(token, {
       id,
       plaintext,
+      allowShare,
       expiresAt: Date.now() + REVEAL_TTL_MS,
     });
     return token;

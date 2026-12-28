@@ -450,3 +450,28 @@ body {
   opacity: 1;
   transform: translateX(-50%) translateY(0);
 }
+
+.plan-dialog {
+  width: min(92vw, 520px);
+  max-height: 88vh;
+  border: 2px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 0;
+  color: var(--text);
+  box-shadow: var(--shadow);
+}
+
+.plan-dialog::backdrop { background: rgba(15, 23, 42, 0.58); }
+.plan-dialog .panel-box { border: 0; }
+.plan-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.plan-option input { margin-top: 5px; }
+.pix-qr { display: block; width: min(220px, 80%); height: auto; margin: 0 auto; border: 1px solid var(--border-soft); border-radius: var(--radius-sm); }
+[hidden] { display: none !important; }

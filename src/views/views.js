@@ -149,7 +149,7 @@ function renderNewForm(state = {}) {
     activeNav: "novo",
     body: `
       ${errorBanner}
-      <form method="POST" action="/novo" class="main-content" novalidate>
+      <form method="POST" action="/novo" class="main-content" data-create-form novalidate>
         <div class="field-group">
           <label for="texto-input" class="field-label">📄 Texto legível:</label>
           <textarea
@@ -160,6 +160,9 @@ function renderNewForm(state = {}) {
             required
           >${textoValue}</textarea>
         </div>
+
+        <input type="hidden" name="plan" value="free">
+        <input type="hidden" name="paymentId" value="">
 
         <div class="field-group">
           <label for="senha-novo-input" class="field-label">🔑 Chave de ouro:</label>
@@ -185,6 +188,20 @@ function renderNewForm(state = {}) {
           <button type="submit" class="btn btn-green">🔒 criptografar</button>
         </div>
       </form>
+      <dialog class="plan-dialog" data-plan-dialog>
+        <form method="dialog" class="panel-box">
+          <h2>Escolha como continuar</h2>
+          <label class="plan-option"><input type="radio" name="chosen-plan" value="free_limited" checked><span><strong>Grátis e limitado</strong><br>Usaremos os primeiros 50 caracteres. Leitura grátis.</span></label>
+          <label class="plan-option"><input type="radio" name="chosen-plan" value="author_paid"><span><strong>Texto completo — R$ 10,00</strong><br>Você paga via Pix. Compartilhamento e leitura grátis.</span></label>
+          <label class="plan-option"><input type="radio" name="chosen-plan" value="reader_paid"><span><strong>Texto completo grátis</strong><br>O leitor paga R$ 1,00 via Pix e informa a senha.</span></label>
+          <div data-author-pix hidden>
+            <p>Pix copia e cola</p><img class="pix-qr" alt="QR Code Pix para pagamento" data-author-pix-qr hidden><textarea class="textarea-input" readonly data-author-pix-code></textarea>
+            <p data-author-payment-state role="status"></p>
+          </div>
+          <button type="button" class="btn btn-green" data-confirm-plan>Continuar</button>
+          <button type="button" class="btn btn-neutral" data-cancel-plan>Cancelar</button>
+        </form>
+      </dialog>
     `,
   });
 }
@@ -210,7 +227,7 @@ function renderCipherView(message) {
   });
 }
 
-function renderPasswordPrompt({ id, error }) {
+function renderPasswordPrompt({ id, error, readerPaid = false }) {
   const safeId = escapeHtml(id);
   const errorBanner = error
     ? `<div class="alert alert-error" role="alert">${escapeHtml(error)}</div>`
@@ -221,6 +238,7 @@ function renderPasswordPrompt({ id, error }) {
     activeNav: "",
     body: `
       ${errorBanner}
+      ${readerPaid ? `<div class="alert alert-info">A senha será verificada antes de gerar um Pix de R$ 1,00. O pagamento libera uma visualização de cinco minutos.</div>` : ''}
       <form method="POST" action="/${safeId}/senha" class="panel-box" novalidate>
         <div class="field-group">
           <label for="senha-decrypt-input" class="field-label">🔑 Chave de ouro:</label>
@@ -249,7 +267,42 @@ function renderPasswordPrompt({ id, error }) {
   });
 }
 
-function renderRevealedText({ id, plaintext }) {
+function renderBillingPage({ paymentId, purpose, messageId = '', texto = '', senha = '', error = '' }) {
+  const safePaymentId = escapeHtml(paymentId || '');
+  const safePurpose = purpose === 'author_creation' ? 'author_creation' : 'reader_view';
+  const errorBanner = error ? `<div class="alert alert-error" role="alert">${escapeHtml(error)}</div>` : '';
+  const isAuthor = safePurpose === 'author_creation';
+  return renderLayout({
+    title: 'Cobrança Pix', activeNav: '',
+    body: `${errorBanner}<h1 class="screen-title">💸 Pagamento Pix</h1>
+      <div class="panel-box">
+        <p><strong>${isAuthor ? 'R$ 10,00 para criar seu texto completo' : 'R$ 1,00 para ler este texto'}</strong></p>
+        <p>O acesso só será liberado depois da confirmação do pagamento. A mensagem continua protegida pela senha combinada.</p>
+        <label for="pix-code" class="field-label">Pix copia e cola</label>
+        <img class="pix-qr" alt="QR Code Pix para pagamento" data-pix-qr hidden>
+        <textarea id="pix-code" class="textarea-input" readonly data-pix-code></textarea>
+        <p data-payment-state role="status">Aguardando cobrança…</p>
+        <button type="button" class="btn btn-blue" data-copy-pix>Copiar código Pix</button>
+        <form method="POST" action="${isAuthor ? '/novo' : `/${escapeHtml(messageId)}/pagamento`}" data-payment-finish>
+          ${isAuthor ? `<input type="hidden" name="texto" value="${escapeHtml(texto)}"><input type="hidden" name="senha" value="${escapeHtml(senha)}"><input type="hidden" name="plan" value="author_paid"><input type="hidden" name="paymentId" value="${safePaymentId}">` : `<input type="hidden" name="paymentId" value="${safePaymentId}"><label for="billing-password" class="field-label">Digite novamente a senha combinada</label><input id="billing-password" class="text-input" type="password" name="senha" autocomplete="current-password" required>`}
+          <button type="submit" class="btn btn-green" data-finish-button disabled>${isAuthor ? 'Concluir criação' : 'Liberar leitura'}</button>
+        </form>
+        <a href="/cobranca" class="subtle-link">Como funcionam pagamentos, expiração e reembolso</a>
+        <a href="/" class="subtle-link">Cancelar e voltar</a>
+      </div>
+      <script type="application/json" id="payment-context">${JSON.stringify({ id: paymentId || '', purpose: safePurpose }).replace(/</g, '\\u003c')}</script>`
+  });
+}
+
+function renderBillingInfo() {
+  return renderLayout({ title: 'Sobre cobranças', activeNav: '', body: `<h1 class="screen-title">Cobranças Pix</h1>
+    <div class="panel-box"><p>O pagamento é confirmado pelo provedor antes de liberar a criação ou leitura.</p>
+    <p>A cobrança expira 30 minutos após sua criação. Pagamentos realizados depois desse prazo não liberam acesso automaticamente; use o comprovante para solicitar suporte.</p>
+    <p>Na modalidade de leitura, cada Pix libera uma visualização de até cinco minutos. Reabrir o conteúdo depois exige outra cobrança de R$ 1,00. O botão de compartilhar texto não aparece nessa modalidade.</p>
+    <p>Para solicitar análise de reembolso, use o comprovante do Pix e entre em contato com o responsável pelo app. Pagamentos reembolsados não liberam novas visualizações.</p></div><a class="subtle-link" href="/">Voltar</a>` });
+}
+
+function renderRevealedText({ id, plaintext, allowShare = true }) {
   const safeId = escapeHtml(id);
   return renderLayout({
     title: `Texto revelado (${safeId})`,
@@ -261,9 +314,7 @@ function renderRevealedText({ id, plaintext }) {
         <p id="revealed-plaintext" class="plain-full">${escapeHtml(plaintext)}</p>
       </div>
       <div class="actions-stack">
-        <button type="button" class="btn btn-blue" data-share-text>
-          🔗 compartilhar texto
-        </button>
+        ${allowShare ? `<button type="button" class="btn btn-blue" data-share-text>🔗 compartilhar texto</button>` : `<p class="alert alert-info">Visualização única. Este texto não pode ser compartilhado por aqui.</p>`}
         <a href="/${safeId}" class="subtle-link">👈 Voltar ao texto cifrado</a>
       </div>
     `,
@@ -292,6 +343,8 @@ module.exports = {
   renderNewForm,
   renderCipherView,
   renderPasswordPrompt,
+  renderBillingPage,
+  renderBillingInfo,
   renderRevealedText,
   renderNotFound,
 };

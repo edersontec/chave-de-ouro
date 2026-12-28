@@ -130,3 +130,26 @@ Mostrar estado da cobrança, instruções Pix, confirmação/erro e ação para 
 - [Criar cobrança Pix transparente](https://docs.abacatepay.com/pages/transparents/create)
 - [Eventos de checkout transparente](https://docs.abacatepay.com/pages/webhooks/events/transparent)
 - [Segurança dos webhooks](https://docs.abacatepay.com/pages/notificacoes/seguranca)
+
+## Simular um pagamento
+
+O código Pix que apareceu é apenas a cobrança criada; não cole no app do banco. Para simular sem movimentar dinheiro, use uma chave da AbacatePay em Modo Teste — ela começa com abc_dev_ — e chame o endpoint de simulação com o ID da cobrança. A AbacatePay marca o Pix como pago e envia o evento transparent.completed. Documentação da simulação
+
+O ID necessário é o provider_id salvo no banco. Você pode encontrá-lo assim:
+
+```sql
+SELECT provider_id, status, amount
+FROM public.pagamentos
+ORDER BY created_at DESC
+LIMIT 5;
+```
+
+No PowerShell, use o provider_id da cobrança pendente:
+
+```ps
+Invoke-RestMethod -Method Post `
+  -Uri "https://api.abacatepay.com/v2/transparents/simulate-payment?id=SEU_PROVIDER_ID" `
+  -Headers @{ Authorization = "Bearer $env:ABACATEPAY_API_KEY" }
+```
+
+Como o app libera o acesso após receber o webhook, o webhook precisa alcançar seu computador por uma URL pública temporária, como um túnel HTTPS. Sem o túnel, a simulação pode marcar o pagamento como pago na AbacatePay, mas o app local não receberá a confirmação.

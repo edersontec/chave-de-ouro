@@ -5,6 +5,9 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
+    "migrate:up": "node-pg-migrate up --migrations-dir migrations --database-url-var DB_EXTERNA_DATABASE_URL --envPath .env",
+    "migrate:down": "node-pg-migrate down --migrations-dir migrations --database-url-var DB_EXTERNA_DATABASE_URL --envPath .env",
+    "migrate:create": "node-pg-migrate create --migrations-dir migrations",
     "test": "node --test"
   },
   "keywords": [
@@ -20,6 +23,7 @@
   "dependencies": {
     "dotenv": "^16.4.7",
     "express": "^4.21.2",
+    "node-pg-migrate": "^9.0.1",
     "pg": "^8.23.1"
   }
 }

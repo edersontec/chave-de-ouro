@@ -17,6 +17,7 @@ O projeto usa Node.js (18 ou superior) e CommonJS. O servidor principal é HTTP 
 | `src/views/views.js` | Templates HTML gerados no servidor. |
 | `public/app.js` | Interações no navegador. |
 | `public/styles.css` | Estilos. |
+| `migrations/` | Migrações versionadas do esquema PostgreSQL, executadas com `node-pg-migrate`. |
 | `tests/` | Testes com o executor nativo `node:test`. |
 | `docs/` | Especificações, wireframes e instruções operacionais. |
 
@@ -28,7 +29,7 @@ As mensagens e cobranças usam PostgreSQL por meio de `pg` (`src/models/storage.
 2. **Localize a camada correta**: mantenha regra de negócio em `src/models/`, persistência e SQL no store apropriado, protocolo HTTP nos controladores/helpers, apresentação em `src/views/views.js` e comportamento interativo em `public/app.js`.
 3. **Implemente o fluxo completo**: para uma página, conecte a rota em `src/app.js`, controlador, view e, se necessário, JavaScript/CSS. Para JSON, adicione a rota `/api/*` e o handler em `apiController.js`. Evite duplicar regras entre interfaces: ambas devem chamar a mesma lógica de domínio.
 4. **Valide no servidor**: trate dados ausentes, tipos e limites mesmo que o navegador já valide. Use parâmetros SQL (`$1`, `$2`, etc.), nunca concatene entrada do usuário em consultas. Responda com códigos HTTP coerentes e mensagens seguras.
-5. **Trate persistência e compatibilidade**: se adicionar campos ou tabelas, crie uma migração em `docs/` e atualize consultas, mapeamento de linhas e gravação. Considere registros antigos sem o novo campo e forneça um padrão compatível quando fizer sentido.
+5. **Trate persistência e compatibilidade**: se adicionar campos ou tabelas, crie uma migration em `migrations/` e atualize consultas, mapeamento de linhas e gravação. Considere registros antigos sem o novo campo e forneça um padrão compatível quando fizer sentido.
 6. **Atualize a documentação**: ajuste `README.md` para mudanças visíveis de uso/configuração e a especificação pertinente em `docs/` para regras de produto ou integração.
 7. **Verifique a mudança**: rode `npm test` (ou `node --test`) e, quando houver alteração de interface/rotas, exercite o fluxo HTTP correspondente. Registre limitações de teste que dependam de PostgreSQL ou credenciais externas.
 
@@ -41,6 +42,11 @@ As mensagens e cobranças usam PostgreSQL por meio de `pg` (`src/models/storage.
 - Escape valores variáveis exibidos em HTML. Não incorpore texto do usuário como HTML confiável.
 - Injete dependências quando o desenho existente permitir, para que regras e integrações possam ser exercitadas sem depender de serviços reais.
 - Não adicione dependências sem necessidade; atualize `package.json` e `package-lock.json` quando adicionar uma.
+- Para mudanças no esquema, use `node-pg-migrate`; não aplique SQL manualmente em produção como fluxo normal.
+- Nomeie migrations em ordem cronológica e mantenha cada arquivo focado em uma mudança lógica. Mantenha `up` e `down` coerentes; uma migration de baseline que representa tabelas preexistentes pode ter `down` sem operação para evitar apagar dados que ela não criou.
+- Quando uma migration precisar funcionar em bancos que já receberam a alteração manualmente, torne a operação idempotente (`IF NOT EXISTS`/`IF EXISTS`) sem esconder incompatibilidades de tipos ou estrutura.
+- Não altere uma migration que já foi aplicada em um ambiente compartilhado; crie outra migration corretiva. Nunca reescreva ou apague dados existentes como efeito colateral de uma mudança de esquema.
+- Não coloque texto legível, senhas, tokens ou credenciais em migrations. Use apenas DDL e dados de configuração que sejam seguros e necessários.
 
 ## Segurança e privacidade
 
@@ -56,6 +62,9 @@ As mensagens e cobranças usam PostgreSQL por meio de `pg` (`src/models/storage.
 ```bash
 npm start
 npm test
+npm run migrate:up
+npm run migrate:down
+npm run migrate:create -- nome_da_migration
 ```
 
-`npm start` inicia `server.js`; `npm test` executa os testes com `node --test`.
+`npm start` inicia `server.js`; `npm test` executa os testes com `node --test`. `migrate:up` aplica migrations pendentes, `migrate:down` reverte a migration mais recente e `migrate:create` cria um arquivo novo. Os comandos usam `DB_EXTERNA_DATABASE_URL` do ambiente ou de `.env`; nunca inclua o valor dessa variável em commits ou saídas de log.

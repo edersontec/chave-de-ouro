@@ -32,11 +32,17 @@ node server.js
 npm test
 # ou
 node --test
+
+# Aplicar migrations ao PostgreSQL configurado em DB_EXTERNA_DATABASE_URL
+npm run migrate:up
 ```
 
-Variáveis de ambiente opcionais:
+Configure `DB_EXTERNA_DATABASE_URL` no ambiente ou no arquivo `.env` antes de executar as migrations. Para criar uma migration, use `npm run migrate:create -- nome_da_migration`. Para reverter a migration mais recente, use `npm run migrate:down`.
+
+Variáveis de ambiente:
 - `PORT`: porta HTTP (padrão `3000`)
 - `HOST`: endereço de bind (padrão `0.0.0.0`)
+- `DB_EXTERNA_DATABASE_URL`: URL de conexão do PostgreSQL usado pela aplicação e pelas migrations
 
 ## Arquitetura (MVC)
 
@@ -53,6 +59,6 @@ src/
 
 Textos de até 50 caracteres seguem gratuitos. Para textos maiores, o autor pode limitar a mensagem aos primeiros 50 caracteres, pagar R$ 10,00 para criar a mensagem completa ou criar gratuitamente e cobrar R$ 1,00 do leitor por visualização única de cinco minutos. O leitor continua precisando da senha combinada.
 
-Antes de iniciar uma versão com as modalidades, execute uma vez [`docs/03-geracao-paga/migration.sql`](docs/03-geracao-paga/migration.sql) no PostgreSQL. Configure `ABACATEPAY_API_KEY` e `ABACATEPAY_WEBHOOK_SECRET` no ambiente do servidor. A chave de teste da AbacatePay pode ser usada para simular Pix; o webhook deve assinar o evento `transparent.completed` e apontar para `/webhooks/abacatepay`. A cobrança expira após 30 minutos. Consulte a [especificação da funcionalidade](docs/03-geracao-paga/especificacao.md) para fluxo, estados e critérios.
+Antes de iniciar uma versão com as modalidades, execute `npm run migrate:up` no ambiente conectado ao PostgreSQL. As migrations criam a estrutura original e adicionam o esquema de pagamentos. Configure `ABACATEPAY_API_KEY` e `ABACATEPAY_WEBHOOK_SECRET` no ambiente do servidor. A chave de teste da AbacatePay pode ser usada para simular Pix; o webhook deve assinar o evento `transparent.completed` e apontar para `/webhooks/abacatepay`. A cobrança expira após 30 minutos. Consulte a [especificação da funcionalidade](docs/03-geracao-paga/especificacao.md) para fluxo, estados e critérios.
 
 Sem as credenciais, os modos gratuitos continuam disponíveis e as cobranças respondem com aviso de configuração ausente.

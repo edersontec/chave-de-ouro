@@ -2,7 +2,7 @@
 
 ## Estado
 
-Implementação inicial no app. Para habilitar cobranças, aplique `migration.sql` e configure as credenciais de teste da AbacatePay no ambiente do servidor.
+Implementação inicial no app. Para habilitar cobranças, execute `npm run migrate:up` e configure as credenciais de teste da AbacatePay no ambiente do servidor.
 
 ## Objetivo
 
@@ -119,7 +119,7 @@ Mostrar estado da cobrança, instruções Pix, confirmação/erro e ação para 
 
 ## Configuração e operação
 
-1. Execute `migration.sql` no banco usado pela aplicação. Mensagens antigas recebem `plan = 'free'`.
+1. Execute `npm run migrate:up` no banco usado pela aplicação. Mensagens antigas recebem `plan = 'free'`.
 2. Cadastre `ABACATEPAY_API_KEY` com permissão `TRANSPARENT:CREATE` e `ABACATEPAY_WEBHOOK_SECRET` com no mínimo 32 caracteres.
 3. Cadastre o endpoint público `POST /webhooks/abacatepay` para `transparent.completed` e `transparent.refunded`.
 4. Use primeiro a chave `abc_dev_` e simule pagamentos. Confirmação de navegador não libera acesso; somente webhook com segredo e HMAC válidos.
